@@ -16,6 +16,7 @@ from datetime import timedelta
 #external imports
 import os
 import environ
+import dj_database_url
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -26,10 +27,10 @@ environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-#v5151q0-@)73s&#lx+ym#l56+4t95y32n#_pst=912$a1mxp!"
+SECRET_KEY = env('SECRET_KEY', default="django-insecure-#v5151q0-@)73s&#lx+ym#l56+4t95y32n#_pst=912$a1mxp!")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env.bool('DEBUG', default=True)
 
 ALLOWED_HOSTS = []
 
@@ -61,6 +62,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -103,10 +105,10 @@ CHANNEL_LAYERS = {
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+    )
 }
 
 
@@ -146,13 +148,13 @@ USE_TZ = True
 
 # STATIC_URL = "static/"
 
-STATIC_URL = env('STATIC_URL')
-STATIC_ROOT = os.path.join(BASE_DIR, env('STATIC_ROOT'))
+STATIC_URL = env('STATIC_URL', default='/static/')
+STATIC_ROOT = os.path.join(BASE_DIR, env('STATIC_ROOT', default='staticfiles'))
 
 # Path where media is stored  
 # Base url to serve media files
-MEDIA_URL = env('MEDIA_URL')
-MEDIA_ROOT = os.path.join(BASE_DIR, env('MEDIA_ROOT'))
+MEDIA_URL = env('MEDIA_URL', default='/media/')
+MEDIA_ROOT = os.path.join(BASE_DIR, env('MEDIA_ROOT', default='media'))
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -173,8 +175,11 @@ CORS_ORIGIN_ALLOW_ALL=True
 
 CORS_ALLOW_CREDENTIALS = True
 
-CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS")
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
+CORS_ALLOWED_ORIGINS = env.list(
+    "CORS_ALLOWED_ORIGINS",
+    default=["http://localhost:5173", "http://127.0.0.1:5173"]
+)
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["*"])
 
 
 
@@ -201,9 +206,16 @@ REST_FRAMEWORK = {
 
 
 
-JWT_PRIVATE_KEY = open(os.path.join(BASE_DIR, 'private_key.pem')).read()
+_priv_path = os.path.join(BASE_DIR, 'private_key.pem')
+_pub_path = os.path.join(BASE_DIR, 'public_key.pem')
 
-JWT_PUBLIC_KEY = open(os.path.join(BASE_DIR, 'public_key.pem')).read()
+JWT_PRIVATE_KEY = env('JWT_PRIVATE_KEY', default='').replace('\\n', '\n') or (
+    open(_priv_path).read() if os.path.exists(_priv_path) else ''
+)
+
+JWT_PUBLIC_KEY = env('JWT_PUBLIC_KEY', default='').replace('\\n', '\n') or (
+    open(_pub_path).read() if os.path.exists(_pub_path) else ''
+)
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(days=7),
