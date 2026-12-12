@@ -270,8 +270,14 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'ozritbackend@gmail.com'
-EMAIL_HOST_PASSWORD = 'oygq eghv glsz kcuy'
+EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='ozritbackend@gmail.com')
+EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='oygq eghv glsz kcuy')
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default=EMAIL_HOST_USER)
+
+# HTTPS Email APIs (Render Free Tier blocks outbound SMTP ports 25/465/587)
+BREVO_API_KEY = env('BREVO_API_KEY', default='')
+RESEND_API_KEY = env('RESEND_API_KEY', default='')
 
 # RAZORPAY CONFIGURATION
 RAZORPAY_KEY_ID = env('RAZORPAY_KEY_ID', default='rzp_test_RfvC2RWy6leZQr')
