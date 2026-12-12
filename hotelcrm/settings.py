@@ -181,6 +181,12 @@ CORS_ALLOWED_ORIGINS = env.list(
 )
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["*"])
 
+CSRF_TRUSTED_ORIGINS = env.list(
+    "CSRF_TRUSTED_ORIGINS",
+    default=["https://*.onrender.com", "http://localhost:5173", "http://127.0.0.1:5173"]
+)
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 
 
 AUTHENTICATION_BACKENDS = [
